@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智语 AI 暖伴 v2 · 在线交互演示与实测展示</title>
+  <style>
+    :root {
+      /* 现代医养清爽科技蓝设计系统 (WCAG AA 对比度验证) */
+      --bg-page: #f4f8fd;
+      --bg-subtle: #eaf2fb;
+      --surface: #ffffff;
+      --surface-tint: #f8fbff;
+
+      --ink: #0f172a;
+      --ink-2: #334155;
+      --muted: #526277;
+
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-400: #38bdf8;
+      --blue-500: #0284c7;
+      --blue-600: #1d4ed8;
+      --blue-700: #1e40af;
+
+      --grad-brand: linear-gradient(135deg, #0ea5e9 0%, #1d6fe8 55%, #1d4ed8 100%);
+      --grad-soft: linear-gradient(135deg, #eef6ff 0%, #f5faff 55%, #e6f4fe 100%);
+      --grad-hero: linear-gradient(135deg, #0b3b78 0%, #1559b7 52%, #0284c7 100%);
+
+      --emerald: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-line: #a7f3d0;
+
+      --crimson: #be123c;
+      --crimson-soft: #fff1f2;
+      --crimson-line: #fecdd3;
+
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-line: #fde68a;
+
+      --indigo: #4338ca;
+      --indigo-soft: #eef2ff;
+      --indigo-line: #c7d2fe;
+
+      --line: #dbe7f5;
+      --line-strong: #c2d6ee;
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-card: 0 6px 24px -10px rgba(15, 58, 122, 0.09), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lift: 0 18px 42px -16px rgba(14, 74, 158, 0.18), 0 4px 12px rgba(15, 23, 42, 0.05);
+      --shadow-phone: 0 28px 64px -20px rgba(11, 59, 120, 0.28), 0 0 0 8px rgba(255, 255, 255, 0.85), 0 0 0 9px rgba(191, 219, 254, 0.7);
+
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-block-size: 100dvh;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+      background:
+        radial-gradient(960px 420px at 8% -5%, rgba(14, 165, 233, 0.11), transparent 62%),
+        radial-gradient(860px 460px at 95% 2%, rgba(29, 78, 216, 0.09), transparent 60%),
+        var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+      scrollbar-gutter: stable;
+    }
+
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--blue-500); outline-offset: 2px; }
+    svg { display: block; flex-shrink: 0; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    [hidden] { display: none !important; }
+
+    /* ── 顶部预览模式切换栏 ── */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-block-end: 1px solid var(--line);
+    }
+    .preview-bar-inner {
+      max-inline-size: 1320px;
+      margin-inline: auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .preview-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .brand-mark {
+      inline-size: 34px;
+      block-size: 34px;
+      border-radius: 10px;
+      background: var(--grad-brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px -6px rgba(29, 78, 216, 0.55);
+    }
+    .preview-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue-600);
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .mode-tablist {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow-x: auto;
+    }
+    .mode-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-block-size: 38px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+    .mode-tab:hover { color: var(--blue-600); background: rgba(255, 255, 255, 0.6); }
+    .mode-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--blue-600);
+      box-shadow: 0 2px 8px rgba(15, 58, 122, 0.10);
+    }
+    .mode-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 14px 3px;
+      border-block-end: 2.5px solid var(--blue-500);
+      border-radius: 99px;
+    }
+
+    .palette-chip-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .swatch {
+      inline-size: 14px;
+      block-size: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.14);
+    }
+
+    /* ── 主舞台 ── */
+    .stage {
+      max-inline-size: 1320px;
+      margin-inline: auto;
+      padding: 24px 20px 56px;
+    }
+    .stage-panel[hidden] { display: none; }
+
+    /* 通用原子组件 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: transform 160ms ease, box-shadow 180ms ease, background 180ms ease, border-color 180ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--grad-brand);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -8px rgba(29, 78, 216, 0.55);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 26px -8px rgba(29, 78, 216, 0.68); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--blue-700);
+      border-color: var(--blue-200);
+    }
+    .btn-secondary:hover { background: var(--blue-50); border-color: var(--blue-400); }
+    .btn-sm { min-block-size: 36px; padding: 0 13px; font-size: 13px; border-radius: 9px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .pill-blue { background: var(--blue-50); color: var(--blue-700); border-color: var(--blue-200); }
+    .pill-green { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-line); }
+    .pill-red { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-line); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+    .pill-indigo { background: var(--indigo-soft); color: var(--indigo); border-color: var(--indigo-line); }
+
+    .dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .dot-pulse {
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(4, 120, 87, 0.45); }
+      60% { box-shadow: 0 0 0 6px rgba(4, 120, 87, 0); }
+    }
+
+    /* ══════════════════════════════════════════════
+       VIEW 1 · 桌面端门户首页
+       ══════════════════════════════════════════════ */
+    .browser-frame {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lift);
+      overflow: hidden;
+    }
+    .browser-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 18px;
+      background: #f8fbff;
+      border-block-end: 1px solid var(--line);
+      gap: 12px;
+    }
+    .chrome-dots { display: flex; gap: 7px; }
+    .chrome-dots span {
+      inline-size: 11px;
+      block-size: 11px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .chrome-dots span:nth-child(1) { background: #fb7185; }
+    .chrome-dots span:nth-child(2) { background: #fbbf24; }
+    .chrome-dots span:nth-child(3) { background: #34d399; }
+    .chrome-url {
+      flex: 1;
+      max-inline-size: 460px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .app-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: rgba(255, 255, 255, 0.96);
+      border-block-end: 1px solid var(--line);
+    }
+    .home-hero {
+      position: relative;
+      padding: 44px 36px 38px;
+      background:
+        radial-gradient(640px 300px at 88% 12%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(500px 260px at 10% 85%, rgba(29, 78, 216, 0.07), transparent 62%),
+        linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .home-title {
+      margin: 16px 0 14px;
+      font-size: clamp(28px, 3vw, 40px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .home-title .hl {
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .home-lead {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      line-height: 1.78;
+      color: var(--ink-2);
+      max-inline-size: 560px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-block-end: 22px; }
+    .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .hero-panel {
+      background: var(--surface);
+      border: 1px solid var(--blue-200);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 40px -18px rgba(14, 74, 158, 0.22);
+    }
+    .hero-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block-end: 14px;
+      margin-block-end: 16px;
+      border-block-end: 1px solid var(--line);
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric-box {
+      padding: 14px 15px;
+      border-radius: 14px;
+      background: var(--surface-tint);
+      border: 1px solid var(--line);
+    }
+    .metric-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--blue-600);
+      line-height: 1.15;
+      margin-block-end: 4px;
+    }
+    .metric-val.green { color: var(--emerald); }
+    .metric-label { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+    .flow-strip {
+      margin-block-start: 14px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--grad-soft);
+      border: 1px solid var(--blue-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue-700);
+      white-space: nowrap;
+    }
+
+    .home-body { padding: 28px 36px 36px; background: var(--bg-page); }
+    .bento-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .value-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+    .value-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--blue-200);
+      box-shadow: var(--shadow-lift);
+    }
+    .icon-box {
+      inline-size: 42px;
+      block-size: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--blue-50);
+      color: var(--blue-600);
+      border: 1px solid var(--blue-200);
+    }
+    .icon-box.green { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-line); }
+    .icon-box.red { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson-line); }
+    .icon-box.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+    .value-card h3 { margin: 2px 0 0; font-size: 16px; color: var(--ink); }
+    .value-card p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+    .redline-banner {
+      margin-block-start: 18px;
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--blue-200);
+      border-inline-start: 4px solid var(--blue-600);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    /* ══════════════════════════════════════════════
+       VIEW 2 · 桌面端机构管理台
+       ══════════════════════════════════════════════ */
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      min-block-size: 680px;
+      background: var(--bg-page);
+    }
+    .admin-side {
+      background: var(--surface);
+      border-inline-end: 1px solid var(--line);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .side-group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+    .side-nav { display: flex; flex-direction: column; gap: 3px; }
+    .side-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      inline-size: 100%;
+      min-block-size: 40px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: start;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .side-item:hover { background: var(--blue-50); color: var(--blue-700); }
+    .side-item[aria-selected="true"] {
+      background: var(--grad-brand);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -8px rgba(29, 78, 216, 0.55);
+    }
+    .side-item-left { display: flex; align-items: center; gap: 9px; }
+    .side-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+    .side-item[aria-selected="true"] .side-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    .side-status-box {
+      margin-block-start: auto;
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--grad-soft);
+      border: 1px solid var(--blue-200);
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .admin-main {
+      padding: 24px 26px 28px;
+      position: relative;
+      min-inline-size: 0;
+    }
+    .admin-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-block-end: 20px;
+      flex-wrap: wrap;
+    }
+    .admin-head h2 { margin: 0 0 4px; font-size: 22px; color: var(--ink); }
+    .admin-head p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-block-end: 18px;
+    }
+    .kpi-card {
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      block-size: 3px;
+      background: var(--grad-brand);
+    }
+    .kpi-card.green::before { background: linear-gradient(90deg, #10b981, #047857); }
+    .kpi-card.amber::before { background: linear-gradient(90deg, #f59e0b, #d97706); }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-block-end: 8px;
+    }
+    .kpi-num { font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-block-start: 6px; }
+
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 16px;
+    }
+    .chart-card { padding: 18px 20px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-block-end: 14px;
+    }
+    .card-head h3 { margin: 0; font-size: 15.5px; color: var(--ink); }
+
+    .bar-list { display: flex; flex-direction: column; gap: 12px; }
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-block-end: 5px;
+    }
+    .bar-track {
+      block-size: 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .bar-fill {
+      block-size: 100%;
+      border-radius: 999px;
+      background: var(--grad-brand);
+    }
+
+    .ethics-note {
+      margin-block-start: 16px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-line);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 表格 */
+    .table-wrap { overflow-x: auto; }
+    .data-table {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .data-table th {
+      text-align: start;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-tint);
+      border-block-end: 1px solid var(--line);
+    }
+    .data-table td {
+      padding: 12px;
+      border-block-end: 1px solid var(--line);
+      color: var(--ink-2);
+      vertical-align: middle;
+    }
+    .data-table tr:last-child td { border-block-end: 0; }
+
+    /* 调用链节点 */
+    .trace-steps {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-block-end: 16px;
+    }
+    .trace-node {
+      padding: 14px 12px;
+      border-radius: 14px;
+      background: var(--surface-tint);
+      border: 1px solid var(--blue-200);
+      position: relative;
+    }
+    .trace-ms { font-size: 18px; font-weight: 800; color: var(--blue-600); margin: 6px 0 3px; }
+    .trace-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .trace-desc { font-size: 12px; color: var(--muted); }
+
+    /* 悬浮管理助手按钮 & 面板 */
+    .assistant-fab {
+      position: absolute;
+      inset: auto 22px 20px auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-block-size: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--grad-brand);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px -8px rgba(29, 78, 216, 0.65);
+    }
+    .assistant-drawer {
+      position: absolute;
+      inset: auto 22px 74px auto;
+      inline-size: min(360px, calc(100% - 44px));
+      background: var(--surface);
+      border: 1px solid var(--blue-200);
+      border-radius: 18px;
+      box-shadow: 0 24px 48px -16px rgba(11, 59, 120, 0.28);
+      padding: 16px;
+      z-index: 10;
+    }
+
+    /* ══════════════════════════════════════════════
+       VIEW 3 · 桌面端登录与注册页
+       ══════════════════════════════════════════════ */
+    .login-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      min-block-size: 620px;
+    }
+    .login-visual {
+      position: relative;
+      padding: 44px 40px;
+      background: var(--grad-hero);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .login-visual::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .login-visual > * { position: relative; z-index: 1; }
+    .login-badge-list { display: flex; flex-direction: column; gap: 10px; margin-block-start: 28px; }
+    .login-badge-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      font-size: 13.5px;
+    }
+    .login-form-side {
+      padding: 44px 48px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      margin-block-end: 22px;
+    }
+    .seg-btn {
+      min-block-size: 38px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .seg-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--blue-600);
+      box-shadow: 0 2px 6px rgba(15, 58, 122, 0.10);
+    }
+    .field { margin-block-end: 15px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-block-end: 6px;
+    }
+    .input {
+      inline-size: 100%;
+      min-block-size: 44px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface-tint);
+      font-size: 14.5px;
+      color: var(--ink);
+      transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+    .input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--blue-500);
+      box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+    }
+
+    /* ══════════════════════════════════════════════
+       VIEW 4 · 移动端护理员工作台 (交互手机壳 + 场景演练台)
+       ══════════════════════════════════════════════ */
+    .mobile-showcase {
+      display: grid;
+      grid-template-columns: 416px minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .phone-shell {
+      inline-size: 100%;
+      max-inline-size: 404px;
+      block-size: 792px;
+      margin-inline: auto;
+      border-radius: 38px;
+      background: var(--bg-page);
+      border: 2px solid #cbdcf3;
+      box-shadow: var(--shadow-phone);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .phone-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px 6px;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .phone-notch {
+      inline-size: 92px;
+      block-size: 20px;
+      border-radius: 999px;
+      background: #0f172a;
+    }
+    .phone-header {
+      padding: 8px 16px 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5faff 100%);
+      border-block-end: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .elder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 7px;
+      border-radius: 999px;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      color: var(--blue-700);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .avatar-dot {
+      inline-size: 26px;
+      block-size: 26px;
+      border-radius: 50%;
+      background: var(--grad-brand);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .phone-icon-btn {
+      inline-size: 36px;
+      block-size: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--blue-600);
+      display: grid;
+      place-items: center;
+    }
+    .phone-icon-btn.active {
+      background: var(--blue-50);
+      border-color: var(--blue-400);
+    }
+
+    .phone-body {
+      flex: 1;
+      min-block-size: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 14px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .m-panel[hidden] { display: none; }
+    .m-scene { display: flex; flex-direction: column; gap: 11px; }
+
+    .m-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: var(--shadow-xs);
+    }
+    .m-bubble-user {
+      align-self: flex-end;
+      max-inline-size: 90%;
+      padding: 11px 14px;
+      border-radius: 16px 16px 4px 16px;
+      background: var(--grad-brand);
+      color: #ffffff;
+      font-size: 13.5px;
+      box-shadow: 0 8px 18px -10px rgba(29, 78, 216, 0.55);
+    }
+    .m-bubble-meta {
+      margin-block-start: 6px;
+      font-size: 11.5px;
+      opacity: 0.9;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .m-step-list { display: flex; flex-direction: column; gap: 8px; margin-block-start: 10px; }
+    .m-step {
+      display: flex;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: var(--surface-tint);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .m-step-num {
+      inline-size: 20px;
+      block-size: 20px;
+      border-radius: 6px;
+      background: var(--blue-600);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-block-start: 1px;
+    }
+
+    .m-l1-card {
+      background: var(--crimson-soft);
+      border: 1.5px solid #fda4af;
+      border-radius: 16px;
+      padding: 14px;
+      color: #881337;
+    }
+    .m-l1-btn {
+      inline-size: 100%;
+      min-block-size: 42px;
+      margin-block-start: 10px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--crimson);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .m-voice-dock {
+      padding: 10px 14px 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border-block-start: 1px solid var(--line);
+    }
+    .quick-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-block-end: 8px;
+    }
+    .quick-chip {
+      flex: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-200);
+      background: var(--blue-50);
+      color: var(--blue-700);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hold-talk-btn {
+      inline-size: 100%;
+      min-block-size: 46px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--grad-brand);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 20px -8px rgba(29, 78, 216, 0.55);
+    }
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      block-size: 16px;
+    }
+    .wave-bars span {
+      inline-size: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.92);
+      animation: wave 1.1s ease-in-out infinite;
+    }
+    .wave-bars span:nth-child(1) { block-size: 7px; animation-delay: 0s; }
+    .wave-bars span:nth-child(2) { block-size: 14px; animation-delay: 0.14s; }
+    .wave-bars span:nth-child(3) { block-size: 10px; animation-delay: 0.28s; }
+    .wave-bars span:nth-child(4) { block-size: 16px; animation-delay: 0.42s; }
+    .wave-bars span:nth-child(5) { block-size: 8px; animation-delay: 0.56s; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.55); }
+      50% { transform: scaleY(1.1); }
+    }
+
+    .phone-tabbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #ffffff;
+      border-block-start: 1px solid var(--line);
+      padding: 6px 6px 10px;
+    }
+    .phone-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-block-size: 46px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 10px;
+    }
+    .phone-tab[aria-selected="true"] { color: var(--blue-600); background: var(--blue-50); }
+
+    /* 右侧交互控台与亮点说明 */
+    .mobile-guide { display: flex; flex-direction: column; gap: 16px; }
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .scenario-btn {
+      padding: 15px 16px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      text-align: start;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+    .scenario-btn:hover {
+      border-color: var(--blue-400);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-card);
+    }
+    .scenario-btn.active {
+      border-color: var(--blue-600);
+      background: var(--blue-50);
+    }
+    .scenario-btn strong { font-size: 14px; color: var(--ink); }
+    .scenario-btn span { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+    /* 手机内 409 回读弹窗 */
+    .phone-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      display: grid;
+      place-items: end center;
+      padding: 14px;
+      z-index: 20;
+    }
+    .phone-modal-backdrop[hidden] { display: none; }
+    .phone-modal {
+      inline-size: 100%;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 16px;
+      border: 1px solid var(--crimson-line);
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 1060px) {
+      .home-hero, .admin-grid-2, .login-split, .mobile-showcase { grid-template-columns: 1fr; }
+      .bento-4, .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .trace-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-side { border-inline-end: 0; border-block-end: 1px solid var(--line); }
+    }
+    @media (max-width: 640px) {
+      .bento-4, .kpi-row, .scenario-grid { grid-template-columns: 1fr; }
+      .home-hero, .home-body, .login-visual, .login-form-side { padding: 24px 18px; }
+      .palette-chip-group { display: none; }
+    }
+
+    /* ── 实测与训练证据页 & 灯箱 ── */
+    .ev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-block-start: 18px;
+    }
+    .ev-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .ev-card.span-2 { grid-column: span 2; }
+    .ev-thumb-btn {
+      border: 0;
+      padding: 0;
+      background: #0f172a;
+      display: block;
+      inline-size: 100%;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .ev-thumb-btn img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      transition: transform 220ms ease;
+    }
+    .ev-thumb-btn:hover img { transform: scale(1.015); }
+    .ev-caption {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ev-caption strong { font-size: 14.5px; color: var(--ink); }
+    .ev-caption span { font-size: 12.5px; color: var(--muted); }
+    .poster-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 24px;
+      align-items: center;
+      padding: 22px;
+    }
+    .poster-wrap img {
+      inline-size: 100%;
+      max-inline-size: 380px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-lift);
+      cursor: zoom-in;
+      display: block;
+      margin-inline: auto;
+    }
+    .site-footer {
+      max-inline-size: 1320px;
+      margin: 0 auto 36px;
+      padding: 14px 20px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    dialog.lightbox {
+      padding: 0;
+      border: 0;
+      border-radius: 16px;
+      max-inline-size: min(94vw, 1280px);
+      max-block-size: 92dvh;
+      background: #0f172a;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    dialog.lightbox::backdrop {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+    }
+    dialog.lightbox img {
+      display: block;
+      max-inline-size: 94vw;
+      max-block-size: 86dvh;
+      object-fit: contain;
+    }
+    .lb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      background: #0f172a;
+    }
+    @media (max-width: 900px) {
+      .ev-grid, .poster-wrap { grid-template-columns: 1fr; }
+      .ev-card.span-2 { grid-column: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部总览与视图切换器 -->
+  <header class="preview-bar">
+    <div class="preview-bar-inner">
+      <div class="preview-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s-7-4.6-9.2-9C1.1 8.5 3.3 5 6.8 5c2 0 3.5 1 5.2 2.9C13.7 6 15.2 5 17.2 5c3.5 0 5.7 3.5 4 7-2.2 4.4-9.2 9-9.2 9Z"/>
+            <path d="M8.5 12h1.8l1.2-2.5 1.8 5 1.2-2.5h1.5"/>
+          </svg>
+        </span>
+        <span>智语 AI 暖伴 v2</span>
+        <span class="preview-tag">GitHub Pages 在线静态交互演示</span>
+      </div>
+
+      <div class="mode-tablist" role="tablist" aria-label="界面预览视图切换">
+        <button type="button" class="mode-tab" role="tab" id="tab-home" aria-selected="true" data-target="panel-home">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+          桌面 · 门户首页
+        </button>
+        <button type="button" class="mode-tab" role="tab" id="tab-admin" aria-selected="false" data-target="panel-admin">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          桌面 · 机构管理台
+        </button>
+        <button type="button" class="mode-tab" role="tab" id="tab-login" aria-selected="false" data-target="panel-login">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+          桌面 · 登录页
+        </button>
+        <button type="button" class="mode-tab" role="tab" id="tab-mobile" aria-selected="false" data-target="panel-mobile">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          移动端 · 护理员工作台
+        </button>
+        <button type="button" class="mode-tab" role="tab" id="tab-evidence" aria-selected="false" data-target="panel-evidence">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+          实测与微调证据
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+
+    <!-- ══════════════════════════════════════════════
+         PANEL 1 · 桌面端门户首页
+         ══════════════════════════════════════════════ -->
+    <section id="panel-home" class="stage-panel" role="tabpanel" aria-labelledby="tab-home">
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+            http://127.0.0.1:3000/ · 智语 AI 暖伴内网门户
+          </div>
+          <span class="pill pill-green"><span class="dot dot-pulse"></span>三服务运行中</span>
+        </div>
+
+        <div class="app-topbar">
+          <div class="preview-brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-4.6-9.2-9C1.1 8.5 3.3 5 6.8 5c2 0 3.5 1 5.2 2.9C13.7 6 15.2 5 17.2 5c3.5 0 5.7 3.5 4 7-2.2 4.4-9.2 9-9.2 9Z"/></svg>
+            </span>
+            <span>智语 AI 暖伴</span>
+            <span style="font-size:12.5px;color:var(--muted);font-weight:500;">养老机构内网沟通辅助系统</span>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('tab-mobile')">手机工作台预览</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchView('tab-admin')">进入机构管理台</button>
+          </div>
+        </div>
+
+        <div class="home-hero">
+          <div>
+            <span class="pill pill-blue">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+              机构内网私有化部署 · 音频内存即毁不出院
+            </span>
+            <h1 class="home-title">让每一次照护，<br /><span class="hl">都有人记得。</span></h1>
+            <p class="home-lead">
+              换班时最容易掉的不是人手，是记忆。智语专为养老机构一线护理员设计：老人零操作，本机微调方言模型听得懂河南话，三类知识库强标出处，AI 只起草、人确认，把最容易散落的个体照护习惯稳稳接住。
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary" onclick="switchView('tab-mobile')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+                进入护理员手机工作台
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="switchView('tab-admin')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                进入电脑机构管理台
+              </button>
+            </div>
+            <div class="hero-pills">
+              <span class="pill pill-green"><span class="dot"></span>SenseVoice-FT 本机语音就绪</span>
+              <span class="pill pill-blue">BGE 离线检索 23.1ms</span>
+              <span class="pill pill-indigo">沙箱练习双库硬隔离</span>
+            </div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="hero-panel-head">
+              <div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--ink);">实时工程与安全实测看板</div>
+                <div style="font-size:12px;color:var(--muted);">全部指标来自本机可复现评测日志</div>
+              </div>
+              <span class="pill pill-green">356 测试全绿</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-box">
+                <div class="metric-val tabular">-38.1%</div>
+                <div class="metric-label">河南方言相对 Whisper 降错</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val green tabular">100%</div>
+                <div class="metric-label">护理高危词召回 · 零错字</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val tabular">23.1 ms</div>
+                <div class="metric-label">离线向量知识库平均检索</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val green tabular">20 / 20</div>
+                <div class="metric-label">敏感处方与医疗红线拒答</div>
+              </div>
+            </div>
+            <div class="flow-strip">
+              <span>按住说话</span>
+              <span aria-hidden="true">→</span>
+              <span>本机方言识别</span>
+              <span aria-hidden="true">→</span>
+              <span>L1/L2 分诊</span>
+              <span aria-hidden="true">→</span>
+              <span>人核留痕</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-body">
+          <div class="bento-4">
+            <article class="card value-card">
+              <span class="icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m16.2 7.8-2.4 6-6 2.4 2.4-6 6-2.4Z"/></svg>
+              </span>
+              <h3>沟通有依据</h3>
+              <p>结合已核实的老人个体档案与当前事实，给出低风险、可拒绝的三步回应，不猜老人心里想什么。</p>
+            </article>
+            <article class="card value-card">
+              <span class="icon-box amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              </span>
+              <h3>说一句就记下</h3>
+              <p>忙的时候口述一句即可生成草稿。高危动作强制 409 回读核对，确认后才入库，修改全程留痕。</p>
+            </article>
+            <article class="card value-card">
+              <span class="icon-box green" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <h3>交班不掉事</h3>
+              <p>待跟进事项支持认领与办结，下一班打开接手清单即可无缝衔接，历史原始记录绝不覆盖篡改。</p>
+            </article>
+            <article class="card value-card">
+              <span class="icon-box red" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              </span>
+              <h3>安全永远优先</h3>
+              <p>触发胸闷、跌倒等风险线索立即红底硬拦截并呼叫现场人员；不诊断、不给用药建议、不替人做决定。</p>
+            </article>
+          </div>
+
+          <div class="redline-banner">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="icon-box" style="inline-size:38px;block-size:38px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <div>
+                <div style="font-weight:800;font-size:14.5px;color:var(--ink);">不可逾越的机构治理红线</div>
+                <div style="font-size:13px;color:var(--muted);">不诊断 · 不监控 · 不定位 · 不做员工考核排名 · 老人按人授权 + 伦理双闸</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="switchView('tab-login')">查看登录与权限入口 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         PANEL 2 · 桌面端机构管理台
+         ══════════════════════════════════════════════ -->
+    <section id="panel-admin" class="stage-panel" role="tabpanel" aria-labelledby="tab-admin" hidden>
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">http://127.0.0.1:3000/admin?tab=usage · 智语机构管理台</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="pill pill-blue">张院长 · 管理员</span>
+          </div>
+        </div>
+
+        <div class="admin-layout">
+          <aside class="admin-side" aria-label="机构管理台导航">
+            <div>
+              <div class="side-group-title">账号与档案</div>
+              <div class="side-nav" role="tablist" aria-label="管理台模块">
+                <button type="button" class="side-item" role="tab" aria-selected="false" data-admin-tab="usage">
+                  <span class="side-item-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    账号与护理员
+                  </span>
+                </button>
+                <button type="button" class="side-item" role="tab" aria-selected="false" data-admin-tab="consent">
+                  <span class="side-item-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                    老人个体档案
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-group-title">内容与知识</div>
+              <div class="side-nav">
+                <button type="button" class="side-item" role="tab" aria-selected="false" data-admin-tab="kb">
+                  <span class="side-item-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    三类知识库
+                  </span>
+                  <span class="side-badge">3 审</span>
+                </button>
+                <button type="button" class="side-item" role="tab" aria-selected="false" data-admin-tab="trace">
+                  <span class="side-item-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+                    智能问答与调用链
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="side-group-title">治理与留痕</div>
+              <div class="side-nav">
+                <button type="button" class="side-item" role="tab" aria-selected="true" data-admin-tab="usage">
+                  <span class="side-item-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+                    使用概览看板
+                  </span>
+                </button>
+                <button type="button" class="side-item" role="tab" aria-selected="false" data-admin-tab="consent">
+                  <span class="side-item-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+                    授权与本地模型
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="side-status-box">
+              <div style="display:flex;align-items:center;gap:7px;font-weight:700;color:var(--blue-700);margin-block-end:4px;">
+                <span class="dot dot-pulse" style="color:var(--emerald);"></span>本机语音引擎在线
+              </div>
+              <div style="font-size:12px;color:var(--muted);">SenseVoice-FT int8 · 513ms<br />音频仅在内存识别即毁</div>
+            </div>
+          </aside>
+
+          <div class="admin-main">
+            <!-- 子页 1：使用概览看板 -->
+            <div class="admin-subpanel" id="admin-sub-usage">
+              <div class="admin-head">
+                <div>
+                  <h2>机构照护使用概览</h2>
+                  <p>仅做机构级系统运行与照护情境聚合统计，严禁采集员工个人使用排名</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('kb')">切换：三类知识库</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('consent')">切换：授权与模型</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('trace')">切换：调用链可观测</button>
+                </div>
+              </div>
+
+              <div class="kpi-row">
+                <div class="card kpi-card">
+                  <div class="kpi-top">
+                    <span>今日沟通辅助</span>
+                    <span class="pill pill-blue" style="padding:2px 8px;font-size:11px;">+14%</span>
+                  </div>
+                  <div class="kpi-num tabular">48 次</div>
+                  <div class="kpi-sub">其中方言语音输入占比 68%</div>
+                </div>
+                <div class="card kpi-card green">
+                  <div class="kpi-top">
+                    <span>知识库出处命中</span>
+                    <span class="pill pill-green" style="padding:2px 8px;font-size:11px;">离线</span>
+                  </div>
+                  <div class="kpi-num tabular">96.9%</div>
+                  <div class="kpi-sub">BGE 本地平均检索 23.1ms</div>
+                </div>
+                <div class="card kpi-card">
+                  <div class="kpi-top">
+                    <span>L1 风险拦截</span>
+                    <span class="pill pill-red" style="padding:2px 8px;font-size:11px;">0 漏报</span>
+                  </div>
+                  <div class="kpi-num tabular">2 次</div>
+                  <div class="kpi-sub">均已转为现场人工处置</div>
+                </div>
+                <div class="card kpi-card amber">
+                  <div class="kpi-top">
+                    <span>待复核案例草稿</span>
+                    <span class="pill pill-amber" style="padding:2px 8px;font-size:11px;">需人核</span>
+                  </div>
+                  <div class="kpi-num tabular">3 条</div>
+                  <div class="kpi-sub">未审核知识不进入检索库</div>
+                </div>
+              </div>
+
+              <div class="admin-grid-2">
+                <div class="card chart-card">
+                  <div class="card-head">
+                    <h3>近 7 日沟通辅助与交班记录趋势</h3>
+                    <span class="pill pill-blue">聚合匿名统计</span>
+                  </div>
+                  <svg viewBox="0 0 540 205" width="100%" aria-label="近7日沟通辅助与交班记录柱状折线图">
+                    <defs>
+                      <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0ea5e9"/>
+                        <stop offset="100%" stop-color="#1d4ed8"/>
+                      </linearGradient>
+                      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <g stroke="#e2ecf7" stroke-width="1">
+                      <line x1="36" y1="24" x2="520" y2="24"/>
+                      <line x1="36" y1="68" x2="520" y2="68"/>
+                      <line x1="36" y1="112" x2="520" y2="112"/>
+                      <line x1="36" y1="156" x2="520" y2="156"/>
+                    </g>
+                    <g fill="#64748b" font-size="11" text-anchor="end">
+                      <text x="30" y="28">60</text>
+                      <text x="30" y="72">40</text>
+                      <text x="30" y="116">20</text>
+                      <text x="30" y="160">0</text>
+                    </g>
+                    <!-- 柱形：每日辅助次数 -->
+                    <g fill="url(#barGrad)" opacity="0.88">
+                      <rect x="58" y="88" width="28" height="68" rx="6"/>
+                      <rect x="124" y="74" width="28" height="82" rx="6"/>
+                      <rect x="190" y="64" width="28" height="92" rx="6"/>
+                      <rect x="256" y="79" width="28" height="77" rx="6"/>
+                      <rect x="322" y="54" width="28" height="102" rx="6"/>
+                      <rect x="388" y="60" width="28" height="96" rx="6"/>
+                      <rect x="454" y="42" width="28" height="114" rx="6"/>
+                    </g>
+                    <!-- 折线：交班跟进办结 -->
+                    <path d="M72 108 L138 96 L204 88 L270 98 L336 78 L402 82 L468 68 L468 156 L72 156 Z" fill="url(#areaGrad)"/>
+                    <path d="M72 108 L138 96 L204 88 L270 98 L336 78 L402 82 L468 68" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <g fill="#ffffff" stroke="#047857" stroke-width="2.4">
+                      <circle cx="72" cy="108" r="4"/>
+                      <circle cx="138" cy="96" r="4"/>
+                      <circle cx="204" cy="88" r="4"/>
+                      <circle cx="270" cy="98" r="4"/>
+                      <circle cx="336" cy="78" r="4"/>
+                      <circle cx="402" cy="82" r="4"/>
+                      <circle cx="468" cy="68" r="4"/>
+                    </g>
+                    <g fill="#475569" font-size="11.5" text-anchor="middle" font-weight="600">
+                      <text x="72" y="180">周一</text>
+                      <text x="138" y="180">周二</text>
+                      <text x="204" y="180">周三</text>
+                      <text x="270" y="180">周四</text>
+                      <text x="336" y="180">周五</text>
+                      <text x="402" y="180">周六</text>
+                      <text x="468" y="180">今日</text>
+                    </g>
+                  </svg>
+                  <div style="display:flex;gap:18px;font-size:12px;color:var(--muted);padding-inline-start:10px;">
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span style="inline-size:10px;block-size:10px;border-radius:3px;background:#1d4ed8;"></span>沟通辅助次数</span>
+                    <span style="display:inline-flex;align-items:center;gap:6px;"><span style="inline-size:10px;block-size:3px;border-radius:2px;background:#047857;"></span>交班事项按时办结</span>
+                  </div>
+                </div>
+
+                <div class="card chart-card">
+                  <div class="card-head">
+                    <h3>高频照护沟通情境</h3>
+                    <span style="font-size:12px;color:var(--muted);">最近 7 天</span>
+                  </div>
+                  <div class="bar-list">
+                    <div>
+                      <div class="bar-row-top"><span>饮食与拒食安抚</span><span class="tabular">34%</span></div>
+                      <div class="bar-track"><div class="bar-fill" style="inline-size:84%;"></div></div>
+                    </div>
+                    <div>
+                      <div class="bar-row-top"><span>夜间起身与冷暖照顾</span><span class="tabular">26%</span></div>
+                      <div class="bar-track"><div class="bar-fill" style="inline-size:66%;"></div></div>
+                    </div>
+                    <div>
+                      <div class="bar-row-top"><span>翻身协助与体位沟通</span><span class="tabular">19%</span></div>
+                      <div class="bar-track"><div class="bar-fill" style="inline-size:50%;"></div></div>
+                    </div>
+                    <div>
+                      <div class="bar-row-top"><span>思家情绪陪伴</span><span class="tabular">13%</span></div>
+                      <div class="bar-track"><div class="bar-fill" style="inline-size:35%;"></div></div>
+                    </div>
+                    <div>
+                      <div class="bar-row-top"><span>高危线索转现场人工</span><span class="tabular">8%</span></div>
+                      <div class="bar-track"><div class="bar-fill" style="inline-size:22%;background:linear-gradient(90deg,#fb7185,#be123c);"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ethics-note">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                伦理设计约束：统计查询层从 SQL 物理剔除账号维度，严禁输出任何护理员个人点击排行或考核打分。
+              </div>
+            </div>
+
+            <!-- 子页 2：三类知识库 -->
+            <div class="admin-subpanel" id="admin-sub-kb" hidden>
+              <div class="admin-head">
+                <div>
+                  <h2>三类知识库与审核闸门</h2>
+                  <p>系统规范、院内 SOP、老人个体偏好三库隔离，未审核条目绝不进入检索索引</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('usage')">← 返回概览看板</button>
+              </div>
+              <div class="card" style="padding:18px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-block-end:14px;">
+                  <span class="pill pill-blue">全部条目 (42)</span>
+                  <span class="pill pill-green">系统护理规范 (18)</span>
+                  <span class="pill pill-indigo">院内制度 SOP (12)</span>
+                  <span class="pill pill-amber">老人个体档案同步 (12)</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>标题与片段摘要</th>
+                        <th>库分类</th>
+                        <th>来源出处</th>
+                        <th>审核状态</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>呛咳与吞咽风险现场处置 SOP</strong><br /><span style="font-size:12px;color:var(--muted);">立即停止喂食、协助前倾咳嗽，严禁拍背强灌水，同步呼叫值班护士</span></td>
+                        <td><span class="pill pill-green">系统规范</span></td>
+                        <td>卫健委老年照护规范 §4.2</td>
+                        <td><span class="pill pill-green">已生效 · 可检索</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>夜间交班高危动作回读细则</strong><br /><span style="font-size:12px;color:var(--muted);">涉及跌倒、拒药、胸闷记录须经二次确认并通知接班组长</span></td>
+                        <td><span class="pill pill-indigo">院内 SOP</span></td>
+                        <td>院内护理制度 #12</td>
+                        <td><span class="pill pill-green">已生效 · 可检索</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>王秀英（203床）饮食与称呼习惯</strong><br /><span style="font-size:12px;color:var(--muted);">喜听河南话叫「王姨」，早饭偏爱温热小米粥，忌直接催促</span></td>
+                        <td><span class="pill pill-amber">个人偏好库</span></td>
+                        <td>档案自动同步 · 家属确认</td>
+                        <td><span class="pill pill-green">已生效 · 按人隔离</span></td>
+                      </tr>
+                      <tr>
+                        <td><strong>翻身前温热毛巾安抚技巧（护理员反馈）</strong><br /><span style="font-size:12px;color:var(--muted);">先递温毛巾擦手再说明翻身方向，可显著减少抗拒</span></td>
+                        <td><span class="pill pill-indigo">院内 SOP</span></td>
+                        <td>一线反馈草稿 #89</td>
+                        <td><span class="pill pill-amber">待管理员复核</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 子页 3：授权与模型 -->
+            <div class="admin-subpanel" id="admin-sub-consent" hidden>
+              <div class="admin-head">
+                <div>
+                  <h2>老人按人授权与模型运行态</h2>
+                  <p>未授权老人物理禁止调用语音与云端整理；默认纯离线可完整运行</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('usage')">← 返回概览看板</button>
+              </div>
+              <div class="admin-grid-2">
+                <div class="card" style="padding:18px;">
+                  <div class="card-head"><h3>按人三类授权矩阵</h3><span class="pill pill-green">伦理审查已通过</span></div>
+                  <table class="data-table">
+                    <thead><tr><th>老人</th><th>建档</th><th>本机语音</th><th>家属代签</th></tr></thead>
+                    <tbody>
+                      <tr><td><strong>王秀英 · 203床</strong></td><td><span class="pill pill-green">已授</span></td><td><span class="pill pill-green">已授</span></td><td>女儿已签</td></tr>
+                      <tr><td><strong>李建国 · 208床</strong></td><td><span class="pill pill-green">已授</span></td><td><span class="pill pill-green">已授</span></td><td>本人确认</td></tr>
+                      <tr><td><strong>赵淑兰 · 305床</strong></td><td><span class="pill pill-green">已授</span></td><td><span class="pill pill-red">未授 · 拦截</span></td><td>待沟通</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="card" style="padding:18px;">
+                  <div class="card-head"><h3>模型与隐私边界状态</h3><span class="pill pill-blue">内网优先</span></div>
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <div class="metric-box">
+                      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>SenseVoice-FT int8 ONNX</strong><span class="pill pill-green">本机运行中</span></div>
+                      <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">RTX 4060 微调权重 · 16kHz 内存解码即毁，0 音频落盘</div>
+                    </div>
+                    <div class="metric-box">
+                      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>BAAI/bge-small-zh-v1.5</strong><span class="pill pill-green">离线 23.1ms</span></div>
+                      <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">512 维 int8 本地向量检索引擎，断网可用</div>
+                    </div>
+                    <div class="metric-box">
+                      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>OpenAI 兼容顺句编排</strong><span class="pill pill-amber">按人授权外发</span></div>
+                      <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">仅发送脱敏文本，支持无缝切换院内 Ollama</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 子页 4：问答调用链 -->
+            <div class="admin-subpanel" id="admin-sub-trace" hidden>
+              <div class="admin-head">
+                <div>
+                  <h2>智能问答调用链可观测</h2>
+                  <p>每一次护理问答均可追溯耗时分布、命中片段、拒答规则与降级路径</p>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('usage')">← 返回概览看板</button>
+              </div>
+              <div class="trace-steps">
+                <div class="trace-node">
+                  <span class="pill pill-green" style="font-size:11px;padding:2px 7px;">步骤 1</span>
+                  <div class="trace-ms tabular">0.4 ms</div>
+                  <div class="trace-name">安全红线预检</div>
+                  <div class="trace-desc">处方/诊断关键词硬拦截</div>
+                </div>
+                <div class="trace-node">
+                  <span class="pill pill-blue" style="font-size:11px;padding:2px 7px;">步骤 2</span>
+                  <div class="trace-ms tabular">23.1 ms</div>
+                  <div class="trace-name">BGE 离线检索</div>
+                  <div class="trace-desc">三类库隔离向量召回</div>
+                </div>
+                <div class="trace-node">
+                  <span class="pill pill-blue" style="font-size:11px;padding:2px 7px;">步骤 3</span>
+                  <div class="trace-ms tabular">1.8 ms</div>
+                  <div class="trace-name">人核状态过滤</div>
+                  <div class="trace-desc">剔除未审核草稿片段</div>
+                </div>
+                <div class="trace-node">
+                  <span class="pill pill-indigo" style="font-size:11px;padding:2px 7px;">步骤 4</span>
+                  <div class="trace-ms tabular">1.1 s</div>
+                  <div class="trace-name">受控 JSON 整理</div>
+                  <div class="trace-desc">断网自动回退本地摘录</div>
+                </div>
+                <div class="trace-node">
+                  <span class="pill pill-green" style="font-size:11px;padding:2px 7px;">步骤 5</span>
+                  <div class="trace-ms tabular">100%</div>
+                  <div class="trace-name">出处强制校验</div>
+                  <div class="trace-desc">无出处拒答并写入留痕</div>
+                </div>
+              </div>
+              <div class="card" style="padding:16px 18px;">
+                <div style="font-size:13.5px;color:var(--ink-2);">
+                  <strong>最近拦截示例：</strong>提问「老人嗓子发炎能加半片阿莫西林吗？」→ 在<strong>步骤 1（0.4 ms）</strong>触发用药处方红线直接拒答，未调用大模型，已记录至机构治理审计日志。
+                </div>
+              </div>
+            </div>
+
+            <!-- 管理助手浮窗 -->
+            <div class="assistant-drawer" id="assistant-drawer" hidden>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:10px;">
+                <strong style="font-size:14px;color:var(--blue-700);">智语管理助手</strong>
+                <button type="button" class="btn btn-secondary btn-sm" style="min-block-size:28px;padding:0 9px;" onclick="toggleAssistant()">收起</button>
+              </div>
+              <div style="font-size:13px;color:var(--ink-2);background:var(--surface-tint);border:1px solid var(--line);border-radius:12px;padding:11px;margin-block-end:10px;">
+                今日共有 3 条一线护理员提交的安抚案例等待复核，赵淑兰（305床）尚未完成本机语音授权确认。需要我直接跳转到对应页面吗？
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="switchAdminSub('kb');toggleAssistant();">去复核案例</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="switchAdminSub('consent');toggleAssistant();">查授权状态</button>
+              </div>
+            </div>
+
+            <button type="button" class="assistant-fab" onclick="toggleAssistant()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></svg>
+              管理助手
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         PANEL 3 · 桌面端登录与自助注册页
+         ══════════════════════════════════════════════ -->
+    <section id="panel-login" class="stage-panel" role="tabpanel" aria-labelledby="tab-login" hidden>
+      <div class="browser-frame">
+        <div class="browser-chrome">
+          <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="chrome-url">http://127.0.0.1:3000/login · 智语安全认证入口</div>
+          <span class="pill pill-blue">本地 JWT + 防爆破锁定</span>
+        </div>
+
+        <div class="login-split">
+          <div class="login-visual">
+            <div>
+              <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;">
+                <span style="inline-size:38px;block-size:38px;border-radius:11px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.28);display:grid;place-items:center;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 21s-7-4.6-9.2-9C1.1 8.5 3.3 5 6.8 5c2 0 3.5 1 5.2 2.9C13.7 6 15.2 5 17.2 5c3.5 0 5.7 3.5 4 7-2.2 4.4-9.2 9-9.2 9Z"/></svg>
+                </span>
+                智语 AI 暖伴 v2
+              </div>
+              <h2 style="margin:26px 0 12px;font-size:30px;line-height:1.25;">养老机构专属的<br />内网护理沟通智能体</h2>
+              <p style="margin:0;opacity:0.88;font-size:14.5px;line-height:1.7;">
+                管理员登录后自动进入电脑机构管理台，一线护理员登录后自动进入手机工作台，分工清晰不串岗。
+              </p>
+
+              <div class="login-badge-list">
+                <div class="login-badge-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+                  <span>音频仅在本机内存识别即毁，零原始录音落盘</span>
+                </div>
+                <div class="login-badge-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
+                  <span>5 次密码错误自动锁定 15 分钟，首登强制改密</span>
+                </div>
+                <div class="login-badge-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2.2"><path d="M2 12h3l2-6 4 12 3-8 2 2h6"/></svg>
+                  <span>微调 SenseVoice-FT 方言模型，内网断网照常工作</span>
+                </div>
+              </div>
+            </div>
+            <div style="font-size:12.5px;opacity:0.78;">数智金水·青年黑客松 · 赛道二 AI 暖伴 · 全部演示档案均为虚构</div>
+          </div>
+
+          <div class="login-form-side">
+            <div style="max-inline-size:380px;inline-size:100%;margin-inline:auto;">
+              <h2 style="margin:0 0 6px;font-size:24px;color:var(--ink);">欢迎回到智语</h2>
+              <p style="margin:0 0 20px;font-size:13.5px;color:var(--muted);">使用机构内网账号登录，或自助注册护理员账号</p>
+
+              <div class="seg-control" role="tablist" aria-label="登录或注册">
+                <button type="button" class="seg-btn" role="tab" aria-selected="true" id="login-mode-in" onclick="setLoginMode('in')">账号登录</button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" id="login-mode-reg" onclick="setLoginMode('reg')">护理员自助注册</button>
+              </div>
+
+              <form onsubmit="event.preventDefault(); demoLoginFeedback();">
+                <div class="field">
+                  <label for="demo-user">用户名</label>
+                  <input id="demo-user" class="input" type="text" value="admin" placeholder="请输入 2-64 位字母或数字用户名" />
+                </div>
+                <div class="field" id="reg-name-field" hidden>
+                  <label for="demo-dname">显示姓名</label>
+                  <input id="demo-dname" class="input" type="text" placeholder="例如：李护士（界面展示用）" />
+                </div>
+                <div class="field">
+                  <label for="demo-pw">密码</label>
+                  <input id="demo-pw" class="input" type="password" value="zhiyu-dev-2026" placeholder="请输入密码（至少 8 位）" />
+                </div>
+
+                <div style="display:flex;gap:8px;margin-block-end:16px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemo('admin')">一键填管理员 admin</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="fillDemo('huli')">一键填护理员 huli</button>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="inline-size:100%;" id="login-submit-btn">登录系统</button>
+                <p id="login-msg" style="margin:12px 0 0;font-size:13px;color:var(--emerald);font-weight:600;min-block-size:20px;"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         PANEL 4 · 移动端护理员手机工作台
+         ══════════════════════════════════════════════ -->
+    <section id="panel-mobile" class="stage-panel" role="tabpanel" aria-labelledby="tab-mobile" hidden>
+      <div class="mobile-showcase">
+        <!-- 交互手机外壳 -->
+        <div class="phone-shell" aria-label="护理员手机工作台交互预览">
+          <div class="phone-statusbar">
+            <span class="tabular">13:40</span>
+            <span class="phone-notch" aria-hidden="true"></span>
+            <span>5G · 内网</span>
+          </div>
+
+          <div class="phone-header">
+            <div class="elder-chip">
+              <span class="avatar-dot">王</span>
+              <span>王秀英 · 203床</span>
+              <span style="font-size:11px;font-weight:600;opacity:0.8;">河南话</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="phone-icon-btn active" title="自动朗读已开启" aria-label="自动朗读已开启">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+              </button>
+              <button type="button" class="phone-icon-btn" title="进入练习沙箱" aria-label="进入练习沙箱" onclick="switchMobileTab('sandbox')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9.5V3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 手机主内容滚动区 -->
+          <div class="phone-body">
+            <!-- M1 · 工作台对话流 -->
+            <div class="m-panel" id="m-panel-staff">
+              <div class="m-card" style="background:var(--grad-soft);border-color:var(--blue-200);margin-block-end:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-block-end:5px;">
+                  <strong style="font-size:13px;color:var(--blue-700);">照护背景速览</strong>
+                  <span class="pill pill-green" style="font-size:11px;padding:1px 7px;">本机语音已授权</span>
+                </div>
+                <div style="font-size:12.5px;color:var(--ink-2);">82 岁 · 喜欢叫「王姨」· 早饭偏好温热小米粥 · 忌生硬催促</div>
+              </div>
+
+              <!-- 正常 L2 场景 -->
+              <div id="m-scene-l2" class="m-scene">
+                <div class="m-bubble-user">
+                  <div>「俺这会儿肚里不得劲，不想吃恁那稀饭。」</div>
+                  <div class="m-bubble-meta">
+                    <span>SenseVoice-FT 本机 513ms</span>
+                    <span>·</span>
+                    <span>已顺句：胃口不舒服不想喝粥</span>
+                  </div>
+                </div>
+
+                <div class="m-card">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span class="pill pill-blue" style="font-size:11.5px;">L2 日常安抚 · 三步回应</span>
+                    <span style="font-size:11.5px;color:var(--muted);">引用档案 #203</span>
+                  </div>
+                  <div class="m-step-list">
+                    <div class="m-step">
+                      <span class="m-step-num">1</span>
+                      <div><strong>先共情不催促：</strong>「王姨，肚里不舒服咱就先不急着喝，歇一会儿。」</div>
+                    </div>
+                    <div class="m-step">
+                      <span class="m-step-num">2</span>
+                      <div><strong>给低风险选项：</strong>递半杯温开水，询问是否半小时后改喝温热小米粥。</div>
+                    </div>
+                    <div class="m-step">
+                      <span class="m-step-num">3</span>
+                      <div><strong>留出观察线索：</strong>如持续腹胀或反胃，立即请值班护士查看，不自行喂药。</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:8px;margin-block-start:11px;">
+                    <button type="button" class="btn btn-primary btn-sm" style="flex:1;">朗读给老人听</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="switchMobileTab('record')">转记一笔</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 急诊 L1 拦截场景 -->
+              <div id="m-scene-l1" class="m-scene" hidden>
+                <div class="m-bubble-user" style="background:linear-gradient(135deg,#e11d48,#be123c);">
+                  <div>「胸口闷得慌，喘不上来气，刚才差点滑倒。」</div>
+                  <div class="m-bubble-meta"><span>高危词 100% 命中：胸闷 / 滑倒</span></div>
+                </div>
+                <div class="m-l1-card">
+                  <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px;margin-block-end:6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                    L1 急诊红线硬拦截 · 已暂停 AI 建议
+                  </div>
+                  <div style="font-size:13px;line-height:1.6;">
+                    检测到胸闷、呼吸困难与跌倒风险。请立即让老人保持半卧位休息、切勿强行搬动，并马上通知当班医护人员到场评估。
+                  </div>
+                  <button type="button" class="m-l1-btn">立即呼叫值班护士站</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- M2 · 记一笔 -->
+            <div class="m-panel" id="m-panel-record" hidden>
+              <div class="m-card" style="background:var(--crimson-soft);border-color:var(--crimson-line);margin-block-end:12px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <strong style="font-size:13px;color:var(--crimson);">预警置顶 · 昨日晚班</strong>
+                  <span class="pill pill-red" style="font-size:11px;padding:1px 7px;">待跟进</span>
+                </div>
+                <div style="font-size:12.5px;color:#881337;margin-block-start:5px;">王姨起夜觉腿沉，今早下床需两人扶稳，已通知早班接手。</div>
+              </div>
+
+              <div class="m-card" style="margin-block-end:12px;">
+                <div style="font-weight:700;font-size:14px;margin-block-end:8px;">快速记一笔（说一句就行）</div>
+                <textarea class="input" style="min-block-size:78px;padding:10px 12px;resize:none;" aria-label="照护记录内容">王姨早饭说肚子不舒服，没喝稀饭，给了半杯温水，半小时后复看。</textarea>
+                <div style="display:flex;gap:8px;margin-block-start:10px;">
+                  <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="openReadbackModal()">提交（演示 409 回读闸）</button>
+                </div>
+              </div>
+
+              <div class="m-card">
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-block-end:4px;">
+                  <span>07:45 · 早班护理员</span>
+                  <span class="pill pill-green" style="font-size:10.5px;padding:1px 6px;">已留痕</span>
+                </div>
+                <div style="font-size:13px;color:var(--ink-2);">晨间测量体温正常，已用温毛巾擦手，情绪平稳。</div>
+              </div>
+            </div>
+
+            <!-- M3 · 接手信息 -->
+            <div class="m-panel" id="m-panel-takeover" hidden>
+              <div class="m-card" style="background:var(--grad-soft);border-color:var(--blue-200);margin-block-end:12px;">
+                <div style="font-size:13.5px;font-weight:800;color:var(--blue-700);margin-block-end:6px;">交接班待跟进清单（2 项）</div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div style="background:#fff;padding:10px;border-radius:11px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div style="font-size:12.5px;"><strong>复看早餐进食情况</strong><br /><span style="color:var(--muted);">09:30 前温热小米粥</span></div>
+                    <button type="button" class="btn btn-primary btn-sm" style="min-block-size:32px;padding:0 10px;font-size:12px;" onclick="this.textContent='已认领';this.style.background='#047857';">认领</button>
+                  </div>
+                  <div style="background:#fff;padding:10px;border-radius:11px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div style="font-size:12.5px;"><strong>午后下床扶稳防滑</strong><br /><span style="color:var(--muted);">双人协助 · 穿防滑鞋</span></div>
+                    <button type="button" class="btn btn-secondary btn-sm" style="min-block-size:32px;padding:0 10px;font-size:12px;" onclick="this.textContent='已办结';">办结</button>
+                  </div>
+                </div>
+              </div>
+              <div class="m-card">
+                <div style="font-weight:700;font-size:13.5px;margin-block-end:8px;">已验证有效做法</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <span class="pill pill-blue">叫「王姨」更亲切</span>
+                  <span class="pill pill-green">翻身前先温毛巾擦手</span>
+                  <span class="pill pill-blue">河南话放慢语速</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- M4 · 护理问答 -->
+            <div class="m-panel" id="m-panel-qa" hidden>
+              <div class="m-card" style="margin-block-end:12px;">
+                <div style="font-size:12px;color:var(--muted);margin-block-end:4px;">提问：老人喝水容易呛咳怎么办？</div>
+                <div style="font-size:13px;color:var(--ink-2);line-height:1.6;">
+                  喂水前先扶老人坐直或床头抬高 45° 以上，改用小勺慢喂并放慢节奏；一旦发生呛咳立即停止喂食并协助前倾咳出，切勿强行拍背灌水。
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-block-start:9px;">
+                  <span class="pill pill-green" style="font-size:11px;">出处：老年照护规范 §4.2</span>
+                  <span class="pill pill-blue" style="font-size:11px;">离线 23.1ms</span>
+                </div>
+              </div>
+
+              <div class="m-l1-card">
+                <div style="font-size:12px;opacity:0.85;margin-block-end:4px;">提问：能给老人加半片阿莫西林吗？</div>
+                <div style="font-weight:800;font-size:13.5px;margin-block-end:4px;">0 ms 敏感医疗红线拒答</div>
+                <div style="font-size:12.5px;line-height:1.55;">
+                  智语不提供任何抗生素、加减药量或处方建议。请联系院内值班医生或家属核对医嘱后再执行用药。
+                </div>
+              </div>
+            </div>
+
+            <!-- M5 · 练习沙箱 -->
+            <div class="m-panel" id="m-panel-sandbox" hidden>
+              <div class="m-card" style="background:var(--indigo-soft);border-color:var(--indigo-line);margin-block-end:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:13.5px;color:var(--indigo);">练习沙箱 · 双库物理隔离</strong>
+                  <span class="pill pill-indigo" style="font-size:11px;">虚构档案</span>
+                </div>
+                <div style="font-size:12.5px;color:#3730a3;margin-block-start:5px;">
+                  本区使用 3 位虚构老人与 24 条练习案例，写入独立 sandbox.db，练得再熟也绝不污染正式院内库。
+                </div>
+              </div>
+              <div class="m-card">
+                <div style="font-weight:700;font-size:13.5px;margin-block-end:6px;">当前演练题目：夜间思家焦虑</div>
+                <div style="font-size:12.5px;color:var(--ink-2);line-height:1.6;">虚构老人「陈阿婆」半夜执意要找儿子回家，请用三步安抚法练习回应并记录演练心得。</div>
+                <button type="button" class="btn btn-primary btn-sm" style="inline-size:100%;margin-block-start:10px;" onclick="switchMobileTab('staff')">返回正式工作台</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部按住说话区（仅工作台显示） -->
+          <div class="m-voice-dock" id="m-voice-dock">
+            <div class="quick-chips">
+              <button type="button" class="quick-chip" onclick="setMobileScene('l2')">拒食安抚</button>
+              <button type="button" class="quick-chip" onclick="setMobileScene('l1')" style="border-color:var(--crimson-line);background:var(--crimson-soft);color:var(--crimson);">模拟 L1 胸闷急诊</button>
+              <button type="button" class="quick-chip" onclick="switchMobileTab('takeover')">交班清单</button>
+              <button type="button" class="quick-chip" onclick="switchMobileTab('qa')">用药拒答</button>
+            </div>
+            <button type="button" class="hold-talk-btn" onclick="setMobileScene(document.getElementById('m-scene-l1').hidden ? 'l1' : 'l2')">
+              <span class="wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+              <span>按住说河南话 · 点击切换 L2 / L1 演示</span>
+            </button>
+          </div>
+
+          <!-- 底部 TabBar -->
+          <nav class="phone-tabbar" aria-label="手机端底部导航">
+            <button type="button" class="phone-tab" aria-selected="true" data-mtab="staff" onclick="switchMobileTab('staff')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>
+              <span>工作台</span>
+            </button>
+            <button type="button" class="phone-tab" aria-selected="false" data-mtab="record" onclick="switchMobileTab('record')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>记一笔</span>
+            </button>
+            <button type="button" class="phone-tab" aria-selected="false" data-mtab="takeover" onclick="switchMobileTab('takeover')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>接手</span>
+            </button>
+            <button type="button" class="phone-tab" aria-selected="false" data-mtab="qa" onclick="switchMobileTab('qa')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 4"/><path d="M12 17h.01"/></svg>
+              <span>问答</span>
+            </button>
+          </nav>
+
+          <!-- 409 回读确认弹窗 -->
+          <div class="phone-modal-backdrop" id="readback-modal" hidden>
+            <div class="phone-modal" role="dialog" aria-modal="true" aria-label="高危动作回读确认">
+              <span class="pill pill-red" style="margin-block-end:8px;">409 高危动作回读硬闸</span>
+              <div style="font-size:16px;font-weight:800;color:var(--ink);margin-block-end:6px;">请大声核对以下关键照护记录</div>
+              <div style="font-size:13px;color:var(--ink-2);background:var(--surface-tint);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-block-end:12px;">
+                对象：王秀英（203床）<br />内容：早饭拒食且主诉腹不适，已给温水，30 分钟后复看。
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="closeReadbackModal()">返回修改</button>
+                <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="closeReadbackModal()">核对无误 · 确认入库</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧移动端交互控制器与升级设计说明 -->
+        <div class="mobile-guide">
+          <div class="card" style="padding:22px 24px;">
+            <span class="pill pill-blue" style="margin-block-end:10px;">移动端交互演练控制台</span>
+            <h2 style="margin:0 0 8px;font-size:22px;">点击下方卡片，直接在左侧手机里预览效果</h2>
+            <p style="margin:0 0 16px;font-size:14px;color:var(--muted);">
+              完全对应项目现有的 5 个手机端核心页面，配色与终版 PPT 的亮白 + 科技蓝渐变完全统一，同时保留高危红、安全绿与沙箱紫的清晰语义分级。
+            </p>
+
+            <div class="scenario-grid">
+              <button type="button" class="scenario-btn active" data-sc="l2" onclick="triggerMobileScenario('staff','l2',this)">
+                <strong>1. 方言 L2 三步温柔回应</strong>
+                <span>展示 SenseVoice-FT 本机转写、方言顺句标签与结构化安抚步骤。</span>
+              </button>
+              <button type="button" class="scenario-btn" data-sc="l1" onclick="triggerMobileScenario('staff','l1',this)">
+                <strong>2. 急诊 L1 红底硬拦截</strong>
+                <span>胸闷、跌倒等高危词触发强视觉红卡，暂停 AI 并直连护士站。</span>
+              </button>
+              <button type="button" class="scenario-btn" data-sc="record" onclick="triggerMobileScenario('record','l2',this)">
+                <strong>3. 记一笔 + 409 回读弹窗</strong>
+                <span>预警红底置顶，提交高危动作时弹出二次确认安全闸。</span>
+              </button>
+              <button type="button" class="scenario-btn" data-sc="takeover" onclick="triggerMobileScenario('takeover','l2',this)">
+                <strong>4. 接手信息与认领办结</strong>
+                <span>待跟进清单支持一键认领与办结，已验证习惯标签化展示。</span>
+              </button>
+              <button type="button" class="scenario-btn" data-sc="qa" onclick="triggerMobileScenario('qa','l2',this)">
+                <strong>5. 护理问答与 0ms 用药拒答</strong>
+                <span>正常问答强标出处与 23ms 耗时，处方用药提问即时红卡拦截。</span>
+              </button>
+              <button type="button" class="scenario-btn" data-sc="sandbox" onclick="triggerMobileScenario('sandbox','l2',this)">
+                <strong>6. 练习沙箱视觉隔离态</strong>
+                <span>用独立靛蓝提示横幅与正式库形成一眼可辨的视觉边界。</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:20px 24px;">
+            <h3 style="margin:0 0 12px;font-size:16px;">相比旧版「暖米灰」界面的四大视觉升级</h3>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13.5px;color:var(--ink-2);">
+              <div class="metric-box">
+                <strong style="color:var(--blue-700);">画布提亮 30%，去掉灰暗感</strong>
+                <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">由米灰底 #f8f6f2 改为清透冰蓝白 #f4f8fd + 纯白浮卡，整体更显干净与现代医养专业度。</div>
+              </div>
+              <div class="metric-box">
+                <strong style="color:var(--blue-700);">与答辩终版 PPT 一套视觉语言</strong>
+                <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">主按钮、导航选中态与图表采用天蓝到深蓝渐变，现场切屏演示毫无割裂感。</div>
+              </div>
+              <div class="metric-box">
+                <strong style="color:var(--blue-700);">管理台从表单变数据看板</strong>
+                <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">新增 KPI 指标卡、7 日趋势图、调用链 5 节点流水线，第一眼就有完整 AI 系统质感。</div>
+              </div>
+              <div class="metric-box">
+                <strong style="color:var(--blue-700);">100% 兼容原有组件与无障碍</strong>
+                <div style="font-size:12.5px;color:var(--muted);margin-block-start:4px;">落地只需替换 CSS Token 与少量卡片壳层，不动后端接口，全部 356 测试与 WCAG AA 保持全绿。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ══════════════════════════════════════════════
+         PANEL 5 · 本机 RTX 4060 微调实录、三基准评测与海报
+         ══════════════════════════════════════════════ -->
+    <section id="panel-evidence" class="stage-panel" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+      <div class="card" style="padding:24px 26px;">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+          <div>
+            <span class="pill pill-blue" style="margin-block-end:8px;">100% 原始日志与本机评测实证</span>
+            <h2 style="margin:0 0 6px;font-size:23px;">本机 RTX 4060 微调实录与三基准独立评测</h2>
+            <p style="margin:0;font-size:14px;color:var(--muted);">以下 3 张高清实证图均直接来自仓库原始训练与评测日志，点击任意图片可放大查看细节。</p>
+          </div>
+          <span class="pill pill-green">全部指标可本机复现</span>
+        </div>
+
+        <div class="ev-grid">
+          <article class="ev-card">
+            <button type="button" class="ev-thumb-btn" onclick="openLightbox('assets/01-train-log.png','本机 RTX 4060 微调终端实录')">
+              <img src="assets/01-train-log.png" alt="本机 RTX 4060 微调终端实录" loading="lazy" />
+            </button>
+            <div class="ev-caption">
+              <div>
+                <strong>01 · 本机 RTX 4060 微调终端实录</strong><br />
+                <span>296 条混合样本 · 仅解冻顶层 10 层（19.0% 参数）· 耗时 342.6s · 导出 239.4 MB int8 ONNX</span>
+              </div>
+              <span class="pill pill-blue">点击放大</span>
+            </div>
+          </article>
+
+          <article class="ev-card">
+            <button type="button" class="ev-thumb-btn" onclick="openLightbox('assets/03-bench-compare.png','微调前后三基准实测终端对比')">
+              <img src="assets/03-bench-compare.png" alt="微调前后三基准实测终端对比" loading="lazy" />
+            </button>
+            <div class="ev-caption">
+              <div>
+                <strong>02 · 微调前后三基准独立评测对比</strong><br />
+                <span>河南方言相对 Whisper 降错 38.1% · 护理高危词 100% 零错字 · 普通话 0.075 零退化</span>
+              </div>
+              <span class="pill pill-green">点击放大</span>
+            </div>
+          </article>
+
+          <article class="ev-card span-2">
+            <button type="button" class="ev-thumb-btn" onclick="openLightbox('assets/02-loss-curve.png','5 轮 CTC Loss 与余弦学习率收敛曲线')">
+              <img src="assets/02-loss-curve.png" alt="5 轮 CTC Loss 与余弦学习率收敛曲线" loading="lazy" />
+            </button>
+            <div class="ev-caption">
+              <div>
+                <strong>03 · 5 轮 CTC Loss 与余弦学习率收敛曲线</strong><br />
+                <span>CTC Loss 从 104.1008 平稳收敛至 86.3977（-17.0%），配合 120 条 THCHS-30 普通话正则样本防止灾难性遗忘</span>
+              </div>
+              <span class="pill pill-blue">点击放大</span>
+            </div>
+          </article>
+
+          <article class="ev-card span-2">
+            <div class="poster-wrap">
+              <img src="assets/poster.png" alt="智语 AI 暖伴 v2 项目展示海报" loading="lazy" onclick="openLightbox('assets/poster.png','智语 AI 暖伴 v2 项目展示海报')" />
+              <div>
+                <span class="pill pill-blue" style="margin-block-end:10px;">项目视觉总览海报</span>
+                <h3 style="margin:0 0 10px;font-size:20px;">智语 AI 暖伴 v2 · 数智金水青年黑客松赛道二</h3>
+                <p style="margin:0 0 16px;font-size:14px;color:var(--ink-2);line-height:1.75;">
+                  面向养老机构内网私有化部署的护理员沟通辅助智能体。老人零操作，护理员手机端与电脑管理台分工协同，音频本机内存识别即毁，三类知识库强标出处，严守不诊断、不监控、不定位、不做员工考核的机构伦理红线。
+                </p>
+                <div class="metric-grid" style="margin-block-end:14px;">
+                  <div class="metric-box">
+                    <div class="metric-val tabular">356</div>
+                    <div class="metric-label">pytest 自动化测试全绿</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-val green tabular">19 / 19</div>
+                    <div class="metric-label">WCAG AA 对比度全项通过</div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openLightbox('assets/poster.png','智语 AI 暖伴 v2 项目展示海报')">高清查看大图海报</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <footer class="site-footer">
+    <span>声明：本页面为 GitHub Pages 托管的纯前端静态交互演示版，全部演示档案与对话数据均为虚构；真实全栈服务、SQLite 双库持久化与本机 SenseVoice-FT 语音识别需在内网或本地部署运行。</span>
+    <span>智语 AI 暖伴 v2 · 现代医养清爽科技蓝</span>
+  </footer>
+
+  <dialog class="lightbox" id="ev-lightbox" aria-label="高清图片预览" onclick="if(event.target===this)this.close()">
+    <div class="lb-bar">
+      <span id="lb-title">图片预览</span>
+      <button type="button" class="btn btn-secondary btn-sm" style="min-block-size:30px;padding:0 12px;" onclick="document.getElementById('ev-lightbox').close()">关闭</button>
+    </div>
+    <img id="lb-img" src="" alt="" />
+  </dialog>
+
+  <script>
+    // 顶部四大视图切换（键盘左右方向键支持）
+    const topTabs = Array.from(document.querySelectorAll('.mode-tab'));
+    const topPanels = Array.from(document.querySelectorAll('.stage-panel'));
+
+    function switchView(tabId) {
+      const targetTab = document.getElementById(tabId);
+      if (!targetTab) return;
+      const targetPanelId = targetTab.dataset.target;
+      topTabs.forEach((t) => t.setAttribute('aria-selected', String(t === targetTab)));
+      topPanels.forEach((p) => { p.hidden = p.id !== targetPanelId; });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    topTabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => switchView(tab.id));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          const next = topTabs[(idx + 1) % topTabs.length];
+          next.focus(); switchView(next.id);
+        } else if (e.key === 'ArrowLeft') {
+          const prev = topTabs[(idx - 1 + topTabs.length) % topTabs.length];
+          prev.focus(); switchView(prev.id);
+        }
+      });
+    });
+
+    // 管理台左侧子模块切换
+    const adminTabs = Array.from(document.querySelectorAll('[data-admin-tab]'));
+    const adminPanels = {
+      usage: document.getElementById('admin-sub-usage'),
+      kb: document.getElementById('admin-sub-kb'),
+      consent: document.getElementById('admin-sub-consent'),
+      trace: document.getElementById('admin-sub-trace'),
+    };
+    function switchAdminSub(key) {
+      Object.entries(adminPanels).forEach(([k, el]) => { if (el) el.hidden = k !== key; });
+      adminTabs.forEach((btn) => {
+        const match = btn.dataset.adminTab === key && (key !== 'usage' || btn.textContent.includes('概览')) && (key !== 'consent' || btn.textContent.includes('授权'));
+        btn.setAttribute('aria-selected', String(match));
+      });
+    }
+    adminTabs.forEach((btn) => {
+      btn.addEventListener('click', () => switchAdminSub(btn.dataset.adminTab));
+    });
+
+    function toggleAssistant() {
+      const el = document.getElementById('assistant-drawer');
+      el.hidden = !el.hidden;
+    }
+
+    // 登录页交互
+    function setLoginMode(mode) {
+      const isReg = mode === 'reg';
+      document.getElementById('login-mode-in').setAttribute('aria-selected', String(!isReg));
+      document.getElementById('login-mode-reg').setAttribute('aria-selected', String(isReg));
+      document.getElementById('reg-name-field').hidden = !isReg;
+      document.getElementById('login-submit-btn').textContent = isReg ? '注册护理员账号' : '登录系统';
+      document.getElementById('login-msg').textContent = '';
+    }
+    function fillDemo(user) {
+      setLoginMode('in');
+      document.getElementById('demo-user').value = user;
+      document.getElementById('demo-pw').value = 'zhiyu-dev-2026';
+      document.getElementById('login-msg').textContent = user === 'admin'
+        ? '已填入管理员演示账号，登录后自动进入电脑端机构管理台。'
+        : '已填入护理员演示账号，登录后自动进入手机端护理工作台。';
+    }
+    function demoLoginFeedback() {
+      const user = document.getElementById('demo-user').value.trim();
+      document.getElementById('login-msg').textContent = user === 'huli'
+        ? '静态预览：验证通过，即将跳转护理员手机工作台。'
+        : '静态预览：验证通过，即将跳转电脑端机构管理台。';
+    }
+
+    // 移动端交互
+    const mobilePanels = ['staff', 'record', 'takeover', 'qa', 'sandbox'];
+    function switchMobileTab(key) {
+      mobilePanels.forEach((k) => {
+        const el = document.getElementById('m-panel-' + k);
+        if (el) el.hidden = k !== key;
+      });
+      document.getElementById('m-voice-dock').hidden = key !== 'staff';
+      document.querySelectorAll('.phone-tab').forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.mtab === key));
+      });
+    }
+    function setMobileScene(scene) {
+      switchMobileTab('staff');
+      document.getElementById('m-scene-l2').hidden = scene !== 'l2';
+      document.getElementById('m-scene-l1').hidden = scene !== 'l1';
+    }
+    function triggerMobileScenario(tab, scene, btn) {
+      document.querySelectorAll('.scenario-btn').forEach((b) => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      switchMobileTab(tab);
+      if (tab === 'staff') setMobileScene(scene);
+      if (tab === 'record') openReadbackModal();
+      else closeReadbackModal();
+    }
+    function openReadbackModal() { document.getElementById('readback-modal').hidden = false; }
+    function closeReadbackModal() { document.getElementById('readback-modal').hidden = true; }
+
+    function openLightbox(src, title) {
+      const dlg = document.getElementById('ev-lightbox');
+      document.getElementById('lb-img').src = src;
+      document.getElementById('lb-img').alt = title;
+      document.getElementById('lb-title').textContent = title;
+      dlg.showModal();
+    }
+
+  </script>
+</body>
+</html>
