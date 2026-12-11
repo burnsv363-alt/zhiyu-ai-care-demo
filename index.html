@@ -1216,6 +1216,67 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+
+    /* ── 云端实机与安卓 APK 统一入口条 ── */
+    .live-portal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-block-end: 18px;
+      padding: 14px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+      border: 1px solid var(--blue-200);
+      box-shadow: var(--shadow-card);
+    }
+    .live-portal-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .live-portal-meta strong {
+      color: var(--ink);
+      font-weight: 800;
+    }
+    .live-portal-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .portal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .portal-link:hover { transform: translateY(-1px); }
+    .portal-link.primary {
+      background: var(--grad-brand);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(29, 78, 216, 0.45);
+    }
+    .portal-link.emerald {
+      background: var(--emerald);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -6px rgba(4, 120, 87, 0.35);
+    }
+    .portal-link.outline {
+      background: #ffffff;
+      color: var(--blue-700);
+      border: 1px solid var(--blue-200);
+    }
+    .portal-link.outline:hover { background: var(--blue-50); }
   </style>
 </head>
 <body>
@@ -1260,6 +1321,28 @@
   </header>
 
   <main class="stage">
+
+    <!-- 云端实机体验与安卓客户端统一入口 -->
+    <section class="live-portal-bar" aria-label="云端实机体验与客户端下载">
+      <div class="live-portal-meta">
+        <span class="pill pill-green"><span class="dot dot-pulse"></span>云端全栈在线</span>
+        <span><strong>导师 / 评委实机体验统一入口：</strong>下方为无后端静态交互预览，点右侧按钮可直达阿里云真实系统与安卓安装包</span>
+      </div>
+      <div class="live-portal-links">
+        <a class="portal-link primary" href="http://60.205.252.219:3000" target="_blank" rel="noopener noreferrer">
+          电脑管理台（实机）
+        </a>
+        <a class="portal-link emerald" href="https://60.205.252.219:3001/m/staff" target="_blank" rel="noopener noreferrer">
+          手机语音工作台（HTTPS）
+        </a>
+        <a class="portal-link outline" href="https://github.com/burnsv363-alt/zhiyu-ai-care/releases/latest" target="_blank" rel="noopener noreferrer">
+          下载安卓 APK
+        </a>
+        <a class="portal-link outline" href="https://github.com/burnsv363-alt/zhiyu-ai-care" target="_blank" rel="noopener noreferrer">
+          GitHub 源码
+        </a>
+      </div>
+    </section>
 
     <!-- ══════════════════════════════════════════════
          PANEL 1 · 桌面端门户首页
